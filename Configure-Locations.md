@@ -3,7 +3,7 @@ It might be a little bit tricky in the beginning, at the end, it is not really d
 Edit the file `/var/www/webpagetest/www/settings/locations.ini`. Mine looks like the one below. I have one private agent (chrome browser, running the node.js agent) and using some of the public agents, which you can access when you have requested an API key.
 
 ```
-[locations]
+ [locations]
  1=Private_Jiffy
  2=Public_ec2-eu-west-1
  3=Public_ec2-eu-central-1

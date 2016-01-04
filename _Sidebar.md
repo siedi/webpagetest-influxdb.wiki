@@ -1,3 +1,5 @@
+- [[Setup Script|Setup-Script]]
+- [[Run Script|Run-Script]]
 - [[Private WebPagetest Instance|Private-WebPagetest-Instance]]
     - [[Setup Website|Setup-Website]]
     - [[Setup Agent|Setup-Agent]]

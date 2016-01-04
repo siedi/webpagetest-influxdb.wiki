@@ -1,2 +1,3 @@
-- Setup Website
-- Setup Agents
+- [[Setup WebPagetest Website|Setup-Website]]
+- Setup Agents (tbd)
+- [[Configure Locations|Configure-Locations]]

@@ -1,4 +1,3 @@
-# Setup WebPagetest Website
 The "official" setup is described [here](https://sites.google.com/a/webpagetest.org/docs/private-instances).
 
 I'm running my instance on a virtual server, Debian Jessie with nginx and PHP7 (as of Jan. 2016). The setup is quite simple (assuming you have your webserver with nginx and PHP7 already running).

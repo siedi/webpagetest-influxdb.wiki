@@ -1,3 +1,4 @@
 - [[Private WebPagetest Instance|Private-WebPagetest-Instance]]
     - [[Setup Website|Setup-Website]]
+    - [[Setup Agent|Setup-Agent]]
     - [[Configure Locations|Configure-Locations]]

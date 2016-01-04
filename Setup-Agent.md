@@ -5,17 +5,17 @@ We want to run the test agent on our virtual host running Debian Jessie, without
 - Configure Xvfb to start automatically in the background. As we are using Jessie with systemd we need to 
 
     - Create the services file `/etc/systemd/system/xvfb.service`
-    ```
-    [Unit]
-    Description=Virtual Frame Buffer X Server
-    After=network.target
+        ```
+        [Unit]
+        Description=Virtual Frame Buffer X Server
+        After=network.target
 
-    [Service]
-    ExecStart=/usr/bin/Xvfb :99 -screen 0 1024x768x24 -ac -nolisten tcp
+        [Service]
+        ExecStart=/usr/bin/Xvfb :99 -screen 0 1024x768x24 -ac -nolisten tcp
 
-    [Install]
-    WantedBy=multi-user.target
-    ```
+        [Install]
+        WantedBy=multi-user.target
+        ```
 
     - Enable with `sudo systemctl enable xvfb.service`
 
@@ -38,12 +38,12 @@ We want to run the test agent on our virtual host running Debian Jessie, without
     - We have to tell the google-chrome script to use our Xvfb display. Edit the file `/opt/google/chrome/google-chrome` and add the following line after the `#!/bin/bash`: `export DISPLAY=:99`.
 
     - Disable gpu in chrome, again edit the file `/opt/google/chrome/google-chrome`. Pretty much add the end, change the lines so they are looking like this:
-    ```
-    if [[ -n "$CHROME_USER_DATA_DIR" ]]; then
-      # Note: exec -a below is a bashism.
-      exec -a "$0" "$HERE/chrome"  \
-        --user-data-dir="$CHROME_USER_DATA_DIR" --disable-gpu "$@"
-    else
-      exec -a "$0" "$HERE/chrome" --disable-gpu  "$@"
-    fi
-    ```
+        ```
+        if [[ -n "$CHROME_USER_DATA_DIR" ]]; then
+          # Note: exec -a below is a bashism.
+          exec -a "$0" "$HERE/chrome"  \
+            --user-data-dir="$CHROME_USER_DATA_DIR" --disable-gpu "$@"
+        else
+          exec -a "$0" "$HERE/chrome" --disable-gpu  "$@"
+        fi
+        ```

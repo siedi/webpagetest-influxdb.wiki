@@ -51,3 +51,6 @@ We want to run the test agent on our virtual host running Debian Jessie, without
     Right now, I start it in a screen session. *It has to run as a normal user, Chrome doesn't support root*. Don't forget to change the ownership of the agent's folder the that user first: `chown -R user /var/www/webpagetest/agent/js/`
     Start the agent (replace the location with whatever you have configured in your locations.ini):
     `/var/www/webpagetest/agent/js/wptdriver.sh --serverUrl http://webpagetest.your_domain.com -b chrome -i -l Jiffy`
+
+**Not working / tbd:**
+- Traffic shaping: ipfw is not available under Debian, you have to select "native connection (no traffic shapping)"

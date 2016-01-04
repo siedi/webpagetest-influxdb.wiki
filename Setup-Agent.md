@@ -1,0 +1,49 @@
+We want to run the test agent on our virtual host running Debian Jessie, without any display of course.
+
+- Install the virtual framebuffer Xvfb and some further modules with `sudo aptitude install xvfb x11-xkb-utils xfonts-100dpi xfonts-75dpi xfonts-scalable xfonts-cyrillic`. There might be some more which I have forgotten or have been on my system already.
+
+- Configure Xvfb to start automatically in the background. As we are using Jessie with systemd we need to 
+
+    - Create the services file `/etc/systemd/system/xvfb.service`
+    ```
+    [Unit]
+    Description=Virtual Frame Buffer X Server
+    After=network.target
+
+    [Service]
+    ExecStart=/usr/bin/Xvfb :99 -screen 0 1024x768x24 -ac -nolisten tcp
+
+    [Install]
+    WantedBy=multi-user.target
+    ```
+
+    - Enable with `sudo systemctl enable xvfb.service`
+
+    - Start with `sudo systemctl start xvfb.service`
+    
+- Install Chrome from Google
+
+    We are using Googles repo, therefore:
+    ```
+    wget -q -O - https://dl.google.com/linux/linux_signing_key.pub | sudo apt-key add -
+    sudo echo "deb http://dl.google.com/linux/chrome/deb/ stable main" >> /etc/apt/sources.list.d/google.list
+    sudo aptitude install chrome
+    ```
+    It might complain that there are some packages missing, just install them as well.
+
+- Fix Chrome startup script
+
+    - The WebPagetest agent will start the program `chrome`, but this doesn't exist in the path, So we will create a symlink: `sudo ln -s /opt/google/chrome/google-chrome /usr/bin/chrome`.
+
+    - We have to tell the google-chrome script to use our Xvfb display. Edit the file `/opt/google/chrome/google-chrome` and add the following line after the `#!/bin/bash`: `export DISPLAY=:99`.
+
+    - Disable gpu in chrome, again edit the file `/opt/google/chrome/google-chrome`. Pretty much add the end, change the lines so they are looking like this:
+    ```
+    if [[ -n "$CHROME_USER_DATA_DIR" ]]; then
+      # Note: exec -a below is a bashism.
+      exec -a "$0" "$HERE/chrome"  \
+        --user-data-dir="$CHROME_USER_DATA_DIR" --disable-gpu "$@"
+    else
+      exec -a "$0" "$HERE/chrome" --disable-gpu  "$@"
+    fi
+    ```

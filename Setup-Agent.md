@@ -55,3 +55,4 @@ We want to run the test agent on our virtual host running Debian Jessie, without
 **Not working / tbd:**
 - Traffic shaping: ipfw is not available under Debian, you have to select "native connection (no traffic shapping)"
 - You will see something like `chrome STDERR: Xlib:  extension "RANDR" missing on display`, this is ok. Tests will work, the library is not implemented in Xvfb yet.
+- Video is not supported for local browsers/chrome via xvfb

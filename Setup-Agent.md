@@ -52,6 +52,12 @@ We want to run the test agent on our virtual host running Debian Jessie, without
     Start the agent (replace the location with whatever you have configured in your locations.ini):
     `/var/www/webpagetest/agent/js/wptdriver.sh --serverUrl http://webpagetest.your_domain.com -b chrome -i -l Jiffy`
 
+- To watch the agent during the test, use VNC.
+    - Install the VNC server x11vnc `sudo aptitude install x11vnc`
+    - Start the VNC server `x11vnc -localhost -display :99`. There is no authentication, but as it listens to localhost only, it should be ok. Also, after you connect once, it will stop the process again.
+    - From you local machine, ssh with port forwarding for vnc, something like this `ssh -L 5900:127.0.0.1:5900 <your_agent_host>``
+    - Start your VNC viewer on your local machine, connect to 127.0.0.1 and have fun watching your test.
+
 **Not working / tbd:**
 - Traffic shaping: ipfw is not available under Debian, you have to select "native connection (no traffic shapping)"
 - You will see something like `chrome STDERR: Xlib:  extension "RANDR" missing on display`, this is ok. Tests will work, the library is not implemented in Xvfb yet.

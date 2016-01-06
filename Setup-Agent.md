@@ -58,6 +58,110 @@ We want to run the test agent on our virtual host running Debian Jessie, without
     - From you local machine, ssh with port forwarding for vnc, something like this `ssh -L 5900:127.0.0.1:5900 <your_agent_host>``
     - Start your VNC viewer on your local machine, connect to 127.0.0.1 and have fun watching your test.
 
+- To get the video recording working, you have to patch `/var/www/webpagetest/agent/js/src/browser_local_chrome.js`
+
+    ```
+    diff --git a/agent/js/src/browser_local_chrome.js b/agent/js/src/browser_local_chrome.js
+    index dda36c9..b8b853c 100644
+    --- a/agent/js/src/browser_local_chrome.js
+    +++ b/agent/js/src/browser_local_chrome.js
+    @@ -28,6 +28,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+     var logger = require('logger');
+     var browser_base = require('browser_base');
+    +var process_utils = require('process_utils');
+     var util = require('util');
+     var webdriver = require('selenium-webdriver');
+
+    @@ -60,6 +61,9 @@ function BrowserLocalChrome(app, args) {
+       this.chromeFlags_ = CHROME_FLAGS;
+       this.task_ = args.task;
+       this.supportsTracing = true;
+    +  this.ffmpeg_ = 'ffmpeg';
+    +  this.videoProcess_ = undefined;
+    +  this.videoStarted_ = false;
+     }
+     util.inherits(BrowserLocalChrome, browser_base.BrowserBase);
+     /** @constructor */
+    @@ -73,6 +77,7 @@ exports.BrowserLocalChrome = BrowserLocalChrome;
+      */
+     BrowserLocalChrome.prototype.startWdServer = function(browserCaps) {
+       'use strict';
+    +  logger.info('Starting BrowserLocalChrome.prototype.startWdServer');
+       var requestedBrowserName = browserCaps[webdriver.Capability.BROWSER_NAME];
+       if (webdriver.Browser.CHROME !== requestedBrowserName) {
+         throw new Error('BrowserLocalChrome called with unexpected browser ' +
+    @@ -103,6 +108,7 @@ BrowserLocalChrome.prototype.startWdServer = function(browserCaps) {
+      */
+     BrowserLocalChrome.prototype.startBrowser = function() {
+       'use strict';
+    +  logger.info('Starting BrowserLocalChrome.prototype.startBrowser');
+       // TODO(klm): clean profile, see how ChromeDriver does it.
+       var flags = CHROME_FLAGS;
+       flags.push('-remote-debugging-port=' + this.devToolsPort_);
+    @@ -154,12 +160,60 @@ BrowserLocalChrome.prototype.scheduleGetCapabilities = function() {
+             webdriver: !!this.chromedriver_,
+             'wkrdp.Page.captureScreenshot': true,
+             'wkrdp.Network.clearBrowserCache': true,
+    -        'wkrdp.Network.clearBrowserCookies': true
+    +        'wkrdp.Network.clearBrowserCookies': true,
+    +        videoRecording: true,
+    +        videoFileExtension: 'mp4'
+           };
+       }.bind(this));
+     };
+ 
+      /**
+     + * @param {string} filename The local filename to write to.
+     + * @param {Function=} onExit Optional exit callback, as noted in video_hdmi.
+     + */
+     +BrowserLocalChrome.prototype.scheduleStartVideoRecording = function(
+     +    filename) {
+     +  'use strict';
+     +  logger.info('scheduleStartVideoRecording called');
+     +  this.app_.schedule('Start video capture', function() {
+     +    if (this.ffmpeg_) {
+     +      process_utils.scheduleSpawn(this.app_, this.ffmpeg_,
+     +          ['-y', '-f', 'x11grab', '-r', '24', '-s', '1024x768', '-loglevel', 'warning', '-frame_drop_threshold', '4', '-an', '-i', ':99.0', filename]).then(
+     +          function(proc) {
+     +        this.videoProcess_ = proc;
+     +        this.videoProcess_.on('exit', function(code, signal) {
+     +          logger.info('ffmpeg EXIT code %s signal %s', code, signal);
+     +          this.videoProcess_ = undefined;
+     +        }.bind(this));
+     +      }.bind(this));
+     +    }
+     +  }.bind(this));
+     +};
+     +
+     +/**
+     + * Stops the video recording.
+     + */
+     +BrowserLocalChrome.prototype.scheduleStopVideoRecording = function() {
+     +  'use strict';
+     +  if (this.videoProcess_) {
+     +    this.app_.schedule('Stop video capture', function() {
+     +      logger.debug('Killing video capture');
+     +      try {
+     +        this.videoProcess_.kill('SIGINT');
+     +        this.app_.wait(function() {
+     +          return this.videoProcess_ == undefined;
+     +        }.bind(this), 30000).then(function() {
+     +          logger.info('Killed video capture');
+     +        }.bind(this));
+     +      } catch (killException) {
+     +        logger.error('video capture kill failed: %s', killException);
+     +        this.videoProcess_ = undefined;
+     +      }
+     +    }.bind(this));
+     +  }
+     +};
+     +
+     +/**
+       * Starts packet capture.
+       *
+       * #param {string} filename  local file where to copy the pcap result.
+    ```
 **Not working / tbd:**
 - Traffic shaping: ipfw is not available under Debian, you have to select "native connection (no traffic shapping)"
 - You will see something like `chrome STDERR: Xlib:  extension "RANDR" missing on display`, this is ok. Tests will work, the library is not implemented in Xvfb yet.
